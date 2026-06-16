@@ -1,0 +1,128 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抓文杰</title>
+
+<style>
+body{
+    font-family:sans-serif;
+    text-align:center;
+    background:#f5f1e6;
+}
+
+h1{margin:10px;}
+
+#board{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin-top:10px;
+}
+
+.item{
+    width:60px;height:60px;
+    margin:6px;
+    font-size:34px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:white;
+    border-radius:10px;
+    box-shadow:0 2px 5px rgba(0,0,0,.15);
+}
+
+#slot{
+    margin-top:15px;
+    min-height:60px;
+    background:#fff8dc;
+    padding:10px;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🐶 抓文杰</h1>
+
+<div id="board"></div>
+<div id="slot"></div>
+
+<script>
+const dogs=["🐶","🐕","🦮","🐩","🐕‍🦺"];
+
+let board=[];
+let slot=[];
+
+function init(){
+    board=[];
+    slot=[];
+    for(let i=0;i<24;i++){
+        board.push(dogs[Math.floor(Math.random()*dogs.length)]);
+    }
+    render();
+}
+
+function render(){
+    let b=document.getElementById("board");
+    let s=document.getElementById("slot");
+
+    b.innerHTML="";
+    s.innerHTML="";
+
+    board.forEach((d,i)=>{
+        let div=document.createElement("div");
+        div.className="item";
+        div.innerText=d;
+
+        div.onclick=()=>{
+            slot.push(d);
+            board.splice(i,1);
+            check();
+            render();
+        };
+
+        b.appendChild(div);
+    });
+
+    s.innerHTML="槽位："+slot.length+"/7<br>"+slot.join(" ");
+}
+
+function check(){
+    let count={};
+
+    for(let i=0;i<slot.length;i++){
+        let d=slot[i];
+        count[d]=(count[d]||0)+1;
+
+        if(count[d]===3){
+            let removed=0;
+            slot=slot.filter(x=>{
+                if(x===d && removed<3){
+                    removed++;
+                    return false;
+                }
+                return true;
+            });
+            break;
+        }
+    }
+
+    if(slot.length>=7){
+        alert("失败");
+        init();
+    }
+
+    if(board.length===0 && slot.length===0){
+        alert("成功抓文杰！");
+        init();
+    }
+}
+
+init();
+</script>
+
+</body>
+</html>
